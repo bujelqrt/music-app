@@ -2,7 +2,6 @@
 
 package com.bujelqrt.music.ui.screens.donate
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,28 +20,35 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.bujelqrt.music.R
-import com.bujelqrt.music.core.updater.GithubRepoUrl
-import com.bujelqrt.music.core.updater.InstagramUrl
-import com.bujelqrt.music.core.updater.TelegramUrl
 import com.bujelqrt.music.ui.component.PopupSheetState
 import com.bujelqrt.music.ui.component.RemoteFocus
 import com.bujelqrt.music.ui.component.pressBounce
@@ -51,9 +57,7 @@ import com.bujelqrt.music.ui.screens.update.VersionRing
 import com.bujelqrt.music.ui.screens.update.openUrl
 import com.bujelqrt.music.ui.component.sheetHandleRoom
 
-const val KofiUrl = GithubRepoUrl
-const val SocialBuzzUrl = InstagramUrl
-const val BuyMeACoffeeUrl = TelegramUrl
+const val QrisImageUrl = "https://cdn.zass.in/PBycUmbHSm.jpg"
 
 // the title tucks up over her faded bottom by this much, like the mock
 private val TitleOverlap = 18.dp
@@ -65,13 +69,21 @@ fun PopupSheetState.showDonateSheet() {
         fullBleed = true,
         buttonBar = { DonatePillButton(text = stringResource(R.string.donate_dismiss_button), onClick = popup::dismiss, quiet = true) },
     ) {
-        DonateSheetContent()
+        DonateSheetContent(popup = popup)
+    }
+}
+
+private fun PopupSheetState.showQrisSheet() {
+    val popup = this
+    show(
+        buttonBar = { DonatePillButton(text = stringResource(R.string.done), onClick = popup::dismiss) },
+    ) {
+        QrisSheetContent()
     }
 }
 
 @Composable
-private fun DonateSheetContent() {
-    val context = LocalContext.current
+private fun DonateSheetContent(popup: PopupSheetState) {
     val scroll = rememberScrollState()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val characterWidth = characterWidth(maxWidth, maxHeight)
@@ -131,25 +143,12 @@ private fun DonateSheetContent() {
             Spacer(Modifier.height(24.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DonateLinkRow(
-                    title = "GitHub · bujelqrt/music-app",
-                    icon = R.drawable.link,
-                    iconSize = 16.dp,
+                    title = "QRIS",
+                    subtitle = "Tap to show QRIS",
+                    icon = Icons.Rounded.QrCode2,
+                    iconSize = 22.dp,
                     iconTint = Color.Black,
-                    onClick = { context.openUrl(GithubRepoUrl) },
-                )
-                DonateLinkRow(
-                    title = "Instagram · @buzzleqrt",
-                    icon = R.drawable.link,
-                    iconSize = 16.dp,
-                    iconTint = Color.Black,
-                    onClick = { context.openUrl(InstagramUrl) },
-                )
-                DonateLinkRow(
-                    title = "Telegram · t.me/paikynie",
-                    icon = R.drawable.link,
-                    iconSize = 16.dp,
-                    iconTint = Color.Black,
-                    onClick = { context.openUrl(TelegramUrl) },
+                    onClick = { popup.showQrisSheet() },
                 )
             }
 
@@ -168,9 +167,101 @@ private fun DonateSheetContent() {
 }
 
 @Composable
+private fun QrisSheetContent() {
+    val context = LocalContext.current
+    val scroll = rememberScrollState()
+    var loading by remember { mutableStateOf(true) }
+    var failed by remember { mutableStateOf(false) }
+    val request =
+        remember(context) {
+            ImageRequest
+                .Builder(context)
+                .data(QrisImageUrl)
+                .crossfade(true)
+                .build()
+        }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(scroll)
+                .padding(top = sheetHandleRoom() + 8.dp),
+    ) {
+        Text(
+            text = "QRIS",
+            fontSize = 32.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.0).sp,
+            color = Color.White,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Scan QRIS untuk dukung Buzzle Music",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.2).sp,
+            color = DonateSoftText,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(18.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 240.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.White)
+                    .clickable { context.openUrl(QrisImageUrl) }
+                    .padding(12.dp),
+        ) {
+            AsyncImage(
+                model = request,
+                contentDescription = "QRIS",
+                contentScale = ContentScale.Fit,
+                onLoading = {
+                    loading = true
+                    failed = false
+                },
+                onSuccess = {
+                    loading = false
+                    failed = false
+                },
+                onError = {
+                    loading = false
+                    failed = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (loading) {
+                CircularProgressIndicator(
+                    color = Color.Black,
+                    strokeWidth = 2.5.dp,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+            if (failed) {
+                Text(
+                    text = "Gagal memuat QRIS. Ketuk untuk buka di browser.",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black.copy(alpha = 0.72f),
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
 private fun DonateLinkRow(
     title: String,
-    @DrawableRes icon: Int,
+    icon: ImageVector,
     iconSize: Dp,
     onClick: () -> Unit,
     subtitle: String? = null,
@@ -199,7 +290,7 @@ private fun DonateLinkRow(
                     .background(Color.White),
         ) {
             Icon(
-                painter = painterResource(icon),
+                imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
                 modifier = Modifier.size(iconSize),

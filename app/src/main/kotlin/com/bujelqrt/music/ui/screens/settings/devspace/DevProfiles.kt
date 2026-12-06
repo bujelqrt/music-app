@@ -74,7 +74,7 @@ internal val DevPeople = listOf(
         name = "paikynie",
         bio = "Buzzle Music maintainer",
         avatar = R.drawable.frame_51_3,
-        takesDonations = false,
+        takesDonations = true,
         socials = listOf(
             DevSocial("Instagram", InstagramUrl),
             DevSocial("Telegram", TelegramUrl),
