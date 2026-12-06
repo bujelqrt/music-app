@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.canvas
+package com.bujelqrt.music.canvas
 
 import java.text.Normalizer
 import kotlin.math.abs

@@ -1,14 +1,17 @@
 THIRD-PARTY NOTICES AND CORRESPONDING SOURCE
 
-Mochy Music is licensed under the GNU General Public License v3.0 (GPL-3.0).
+Buzzle Music is licensed under the GNU General Public License v3.0 (GPL-3.0).
 The complete text of GPL-3.0 is bundled offline in this app (assets/licenses/gpl-3.0.txt)
 and available with the complete source code at:
-https://github.com/realidkroo/Mochy-Music
+https://github.com/bujelqrt/music-app
 
 
 =======================================================================
 1. GPL-3.0 & LGPL COMPONENTS (WITH SOURCE LOCATIONS)
 =======================================================================
+
+- Mochy Music (GPL-3.0) by realidkroo
+  https://github.com/realidkroo/Mochy-Music
 
 - ViviMusic (GPL-3.0) by vivizzz007
   https://github.com/vivizzz007/vivi-music

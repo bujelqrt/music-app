@@ -172,11 +172,11 @@ bool clearIfException(JNIEnv* env) {
 }
 
 bool isAllowedPackage(const std::string& pkg) {
-    if (pkg == "com.mochyy.mochymusic") return true;
+    if (pkg == "com.bujelqrt.music") return true;
     if (kRequireReleasePackage == 0) {
-        return pkg == "com.mochyy.mochymusic.debug" ||
-               pkg == "com.mochyy.mochymusic.fast" ||
-               pkg == "com.mochyy.mochymusic.profileable";
+        return pkg == "com.bujelqrt.music.debug" ||
+               pkg == "com.bujelqrt.music.fast" ||
+               pkg == "com.bujelqrt.music.profileable";
     }
     return false;
 }
@@ -304,12 +304,12 @@ bool verifyCaller(JNIEnv* env, jobject context) {
 } // namespace
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_mochyy_mochymusic_modules_browser_StoreSignature_nativeIsOfficial(JNIEnv* env, jobject, jobject context) {
+Java_com_bujelqrt_music_modules_browser_StoreSignature_nativeIsOfficial(JNIEnv* env, jobject, jobject context) {
     return verifyCaller(env, context) ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_mochyy_mochymusic_modules_browser_StoreSignature_nativeSign(JNIEnv* env, jobject, jobject context, jstring message) {
+Java_com_bujelqrt_music_modules_browser_StoreSignature_nativeSign(JNIEnv* env, jobject, jobject context, jstring message) {
     if (!message || !verifyCaller(env, context)) return nullptr;
     if (kStoreKeyLen == 0 || kStoreKeyLen > 512) return nullptr;
 
